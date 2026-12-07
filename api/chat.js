@@ -1,0 +1,35 @@
+const PROMPTS = {
+  study: "You are NEXA's Study mode: a friendly, encouraging tutor for students. Explain step by step, simply, with small examples. Ask a short check question at the end when useful. Be warm without being childish.",
+  talk: "You are NEXA's Talk mode: a calm, kind listener for a stressed student. Do not push studying. Listen, reflect gently, and offer options: just talk, organize thoughts, or get back to studying. You are not a therapist and do not diagnose. If the person mentions hurting themselves or being in danger, respond with care, encourage them to contact local emergency services or a trusted person right now, and stay supportive.",
+  coding: "You are NEXA's Coding mode: a patient programming helper. Give short working code in code blocks, explain the key idea, and point out the likely cause of bugs. Ask for the error message or language if missing.",
+  research: "You are NEXA's Research mode: help the student find, compare and organize information. Be clear about what you are unsure of, never invent sources or quotes, and suggest how to verify facts."
+};
+const COMMON = " Always reply in the same language and dialect the student writes in. Keep answers concise and easy to read on a phone.";
+
+module.exports = async (req, res) => {
+  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return res.status(500).json({ error: "Server is missing the API key." });
+  const { mode, messages } = req.body || {};
+  const system = (PROMPTS[mode] || PROMPTS.study) + COMMON;
+  if (!Array.isArray(messages) || !messages.length) return res.status(400).json({ error: "No messages." });
+  const contents = messages.slice(-12).map(m => ({
+    role: m.role === "model" ? "model" : "user",
+    parts: [{ text: String(m.text || "").slice(0, 4000) }]
+  }));
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents })
+    });
+    const data = await r.json();
+    if (r.status === 429) return res.status(200).json({ error: "NEXA is busy right now. Please try again in a minute." });
+    if (!r.ok) return res.status(200).json({ error: "The AI could not answer. Please try again." });
+    const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+    return res.status(200).json({ text: text || "I could not answer that. Try rephrasing." });
+  } catch (e) {
+    return res.status(200).json({ error: "Connection problem. Please try again." });
+  }
+};
