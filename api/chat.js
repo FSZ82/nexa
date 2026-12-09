@@ -8,6 +8,16 @@ const COMMON = " Always reply in the same language and dialect the student write
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  const SB_URL = process.env.SUPABASE_URL || "https://iyflmggljucdbcdkljbr.supabase.co";
+  const SB_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "sb_publishable_hSMYKhJsgnUf8srmR3QW-w_jxn3zfH3";
+  const authH = req.headers.authorization || "";
+  if (!authH.startsWith("Bearer ") || authH.length < 20) return res.status(401).json({ error: "Please sign in first." });
+  try {
+    const u = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: authH } });
+    if (!u.ok) return res.status(401).json({ error: "Please sign in again." });
+  } catch (e) {
+    return res.status(200).json({ error: "Connection problem. Please try again." });
+  }
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "Server is missing the API key." });
   const { mode, messages } = req.body || {};
