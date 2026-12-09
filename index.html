@@ -49,7 +49,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outl
 .card b{display:block;font-size:15px}.card span{font-size:13px;color:var(--muted)}
 .msgs{display:flex;flex-direction:column;gap:10px}
 .m{max-width:88%;padding:10px 14px;border-radius:16px;animation:in .35s ease both;white-space:pre-wrap}
-.m.u{align-self:flex-end;background:var(--accent);color:#fff;border-end-end-radius:4px;transition:background .7s}
+.m.u{align-self:flex-end;background:var(--accent);color:var(--on,#fff);border-end-end-radius:4px;transition:background .7s}
 .m.a{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-end-start-radius:4px}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .opts button{border:1px solid var(--accent);background:none;border-radius:99px;padding:6px 12px;color:var(--accent)}
@@ -58,10 +58,10 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outl
 .bar{padding:8px 16px 14px;background:linear-gradient(transparent,var(--bg) 30%)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px;transition:all .25s}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on,#fff)}
 .box{display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:8px 8px 8px 16px;box-shadow:0 8px 30px color-mix(in srgb,var(--accent) 12%,transparent);transition:box-shadow .7s}
 textarea{flex:1;border:0;background:none;color:inherit;font:inherit;resize:none;max-height:140px;padding:8px 0;outline-offset:4px}
-.send{border:0;border-radius:14px;width:42px;height:42px;background:var(--accent);color:#fff;font-size:18px;transition:background .7s}
+.send{border:0;border-radius:14px;width:42px;height:42px;background:var(--accent);color:var(--on,#fff);font-size:18px;transition:background .7s}
 .note{text-align:center;font-size:12px;color:var(--muted);margin:8px 0 0}
 @media (max-width:700px){
 .side{position:absolute;inset:0 auto 0 0;width:240px;transform:translateX(-100%)}
@@ -109,11 +109,11 @@ textarea{flex:1;border:0;background:none;color:inherit;font:inherit;resize:none;
 const M={
 study:{n:'Study',e:'📘',c:'#2457D6',d:'Understand any lesson, step by step.',k:['study','explain','lesson','understand','ادرس','دراسة','اشرح','شرح','افهم','درس','مذاكرة'],a:[['Explain a topic','Simple, then deeper'],['Summarize notes','Paste or upload'],['Flashcards','Made from your notes']],r:'Let’s break it down together. Which topic are we starting with?'},
 exam:{n:'Exam',e:'🎯',c:'#E0533D',d:'Get ready for the test.',k:['exam','test prep','final','midterm','اختبار قريب','امتحان','فاينل','ميدترم'],a:[['Exam countdown','Plan the days left'],['Past questions','Practice the real style'],['Weak spots','Focus where it counts']],r:'You’ve got this! When is your exam, and which subjects?'},
-quiz:{n:'Quiz',e:'❓',c:'#8A5CF6',d:'Test yourself with questions.',k:['quiz','test me','اختبرني','اختبار','اسئلة','أسئلة'],a:[['Multiple choice','Quick and scored'],['Short answer','Write it yourself'],['Mixed','A bit of everything']],r:'Ready. Here’s question 1:\nWhich part of the cell produces energy?\nA) Nucleus   B) Mitochondria   C) Ribosome'},
+quiz:{n:'Quiz',e:'❓',c:'#F4B400',on:'#1A1A1A',d:'Test yourself with questions.',k:['quiz','test me','اختبرني','اختبار','اسئلة','أسئلة'],a:[['Multiple choice','Quick and scored'],['Short answer','Write it yourself'],['Mixed','A bit of everything']],r:'Ready. Here’s question 1:\nWhich part of the cell produces energy?\nA) Nucleus   B) Mitochondria   C) Ribosome'},
 coding:{n:'Coding',e:'💻',c:'#17A862',d:'Write, fix, and learn code.',k:['code','coding','bug','python','javascript','html','برمجة','كود','كودنق','برمج','اكواد'],a:[['Fix a bug','Paste your error'],['Learn a concept','With small examples'],['Build a small app','Step by step']],r:'Nice, let’s build it. Which language, and what should it do?'},
 project:{n:'Project',e:'🗂',c:'#0FA3A3',d:'Plan and organize your project.',k:['project','assignment','مشروع','بحث تخرج','واجب كبير'],a:[['Break into tasks','Clear next steps'],['Set deadlines','Work backwards'],['Track progress','See what’s left']],r:'Let’s organize it. What’s the project, and when is it due?'},
 slides:{n:'Presentation',e:'🖥',c:'#E0449A',d:'Build slides that explain well.',k:['presentation','slides','powerpoint','عرض','بوربوينت','سلايدات','تقديمي'],a:[['Slide outline','Structure first'],['Speaker notes','What to say'],['Practice run','Time yourself']],r:'Let’s make it clear. What’s the topic and how many minutes do you have?'},
-research:{n:'Research',e:'🔎',c:'#8A5CF6',d:'Find and organize information.',k:['research','sources','search','بحث','مصادر','معلومات عن','ابحث'],a:[['Find sources','Reliable ones'],['Compare ideas','Side by side'],['Write a summary','In your words']],r:'On it. What question are we trying to answer?'},
+research:{n:'Research',e:'🔎',c:'#F4B400',on:'#1A1A1A',d:'Find and organize information.',k:['research','sources','search','بحث','مصادر','معلومات عن','ابحث'],a:[['Find sources','Reliable ones'],['Compare ideas','Side by side'],['Write a summary','In your words']],r:'On it. What question are we trying to answer?'},
 plan:{n:'Study Plan',e:'🗓',c:'#0E8FD6',d:'A schedule that fits your week.',k:['plan','schedule','timetable','جدول','خطة','نظم وقتي','تنظيم'],a:[['Weekly plan','Fits your free time'],['Daily tasks','Small and doable'],['Catch up','When you’re behind']],r:'Let’s fit it into your week. How many hours can you study each day?'},
 focus:{n:'Focus',e:'⏱',c:'#E09A1A',d:'Quiet time to finish tasks.',k:['focus','concentrate','pomodoro','تركيز','ركز','مشتت','ما اقدر اركز'],a:[['25 min sprint','Then a short break'],['Pick one task','Just one'],['Block distractions','Stay in flow']],r:'Let’s start small. What’s the one task for this session?'},
 talk:{n:'Talk',e:'🫶',c:'#E5383B',d:'A calm place to say how you feel.',k:['stress','stressed','sad','tired','overwhelmed','anxious','فضفضة','تعبان','متضايق','زهقان','ضغط','حزين','قلقان','مو قادر'],a:[['Just talk','No advice unless you ask'],['Sort my thoughts','Name what’s heavy'],['Back to studying','When you’re ready']],r:'I’m here, and there’s no rush. You don’t have to study right now.',o:['Just talk','Help me organize my thoughts','Help me get back to studying']}
@@ -125,7 +125,7 @@ const chips=$('chips');
 Object.entries(M).forEach(([k,m])=>{const b=document.createElement('button');b.className='chip';b.textContent=m.e+' '+m.n;b.onclick=()=>{setMode(k);$('inp').focus()};b.dataset.k=k;chips.appendChild(b)});
 function setMode(k){
 cur=k;const m=M[k];
-document.body.style.setProperty('--accent',m.c);
+document.body.style.setProperty('--accent',m.c);document.body.style.setProperty('--on',m.on||'#fff');
 $('app').classList.add('working');
 $('pill').textContent=m.n+' Mode';$('dot').textContent=m.e;$('wsT').textContent=m.n+' Mode';$('wsD').textContent=m.d;
 $('cards').innerHTML='';
