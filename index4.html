@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXA AI</title>
+<style>
+@property --accent{syntax:'<color>';inherits:true;initial-value:#2457D6}
+:root{--bg:#E3F1FF;--surface:#fff;--text:#172A5C;--muted:#4F6591;--line:#BFD9F5;--accent:#2457D6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1633;--surface:#132450;--text:#E8EEFF;--muted:#8FA0C8;--line:#24407A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1633;--surface:#132450;--text:#E8EEFF;--muted:#8FA0C8;--line:#24407A;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;transition:--accent .7s ease;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 70% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%);transition:background .7s}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{position:relative;display:flex;height:100%}
+/* sidebar */
+.side{width:230px;background:var(--surface);border-inline-end:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;transition:width .35s ease,transform .35s ease;z-index:5;overflow:hidden}
+.app.collapsed .side{width:64px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.logo{flex:none;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#172A5C,#2457D6 55%,#72B7FF);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.nav{display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:10px;padding:10px;text-align:start;white-space:nowrap;color:var(--muted)}
+.nav:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.nav.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--text);font-weight:600}
+.nav i{flex:none;width:22px;text-align:center;font-style:normal}
+.grow{flex:1}
+/* main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.icon{background:var(--surface);border:1px solid var(--line);border-radius:10px;width:40px;height:40px}
+.pill{margin-inline-start:auto;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;color:var(--accent);font-weight:600;transition:color .7s}
+.scroll{flex:1;overflow-y:auto;padding:0 16px 16px}
+.wrap{max-width:760px;margin:0 auto}
+.hero{max-height:240px;overflow:hidden;transition:max-height .6s ease,opacity .5s ease,margin .6s ease;margin:6vh 0 20px;text-align:center}
+.working .hero{max-height:0;opacity:0;margin:0}
+.hero h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 10px;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--muted)}
+.ws{max-height:0;opacity:0;overflow:hidden;transition:max-height .7s ease,opacity .6s ease .1s}
+.working .ws{max-height:20000px;opacity:1}
+.wshead{display:flex;align-items:center;gap:12px;padding:8px 0 14px}
+.dot{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:22px;transition:background .7s}
+.wshead h2{margin:0;font-size:20px}.wshead p{margin:0;color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:start;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card b{display:block;font-size:15px}.card span{font-size:13px;color:var(--muted)}
+.msgs{display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 14px;border-radius:16px;animation:in .35s ease both;white-space:pre-wrap}
+.m.u{align-self:flex-end;background:var(--accent);color:var(--on,#fff);border-end-end-radius:4px;transition:background .7s}
+.m.a{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-end-start-radius:4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opts button{border:1px solid var(--accent);background:none;border-radius:99px;padding:6px 12px;color:var(--accent)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* composer */
+.bar{padding:8px 16px 14px;background:linear-gradient(transparent,var(--bg) 30%)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px;transition:all .25s}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on,#fff)}
+.box{display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:8px 8px 8px 16px;box-shadow:0 8px 30px color-mix(in srgb,var(--accent) 12%,transparent);transition:box-shadow .7s}
+textarea{flex:1;border:0;background:none;color:inherit;font:inherit;resize:none;max-height:140px;padding:8px 0;outline-offset:4px}
+.send{border:0;border-radius:14px;width:42px;height:42px;background:var(--accent);color:var(--on,#fff);font-size:18px;transition:background .7s}
+.note{text-align:center;font-size:12px;color:var(--muted);margin:8px 0 0}
+@media (max-width:700px){
+.side{position:absolute;inset:0 auto 0 0;width:240px;transform:translateX(-100%)}
+.app.open .side{transform:none;box-shadow:12px 0 40px rgba(0,0,0,.25)}
+.app.collapsed .side{width:240px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.auth{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:16px}
+.acard{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.acard h2{margin:4px 0}.acard input{border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:12px;font:inherit}
+.acard button{border:0;border-radius:12px;padding:12px;background:var(--accent);color:var(--on,#fff);font-weight:600}
+.acard .alt{background:none;color:var(--accent)}#aMsg{color:#E5383B;font-size:14px;min-height:1.2em}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<nav class="side" aria-label="Main">
+<div class="brand"><div class="logo">N</div><span>NEXA AI</span></div>
+<button class="nav on"><i>⌂</i>Home</button>
+<button class="nav"><i>💬</i>Chats</button>
+<button class="nav"><i>📚</i>My Study</button>
+<button class="nav"><i>🗂</i>Projects</button>
+<button class="nav"><i>📈</i>Progress</button>
+<div class="grow"></div>
+<button class="nav" id="profBtn"><i>👤</i><span id="profT">Profile</span></button>
+<button class="nav" id="themeBtn"><i>◐</i>Theme</button>
+<button class="nav"><i>⚙</i>Settings</button>
+</nav>
+<div class="main">
+<div class="top">
+<button class="icon" id="menu" aria-label="Toggle sidebar">☰</button>
+<div class="pill" id="pill">NEXA</div>
+</div>
+<div class="scroll" id="scroll"><div class="wrap">
+<div class="hero"><h1>What do you need today?</h1><p>Write it in your own words. NEXA sets up the right workspace.</p></div>
+<div class="ws">
+<div class="wshead"><div class="dot" id="dot">✦</div><div><h2 id="wsT"></h2><p id="wsD"></p></div></div>
+<div class="cards" id="cards"></div>
+<div class="msgs" id="msgs"></div>
+</div>
+</div></div>
+<div class="bar"><div class="wrap">
+<div class="chips" id="chips"></div>
+<div class="box"><textarea id="inp" rows="1" dir="auto" placeholder="Try: explain photosynthesis, or: I’m stressed"></textarea><button class="send" id="send" aria-label="Send">➤</button></div>
+<p class="note">NEXA doesn’t switch screens. NEXA transforms the workspace.</p>
+</div></div>
+</div>
+</div>
+<div class="auth" id="auth"><div class="acard"><div class="brand" style="padding:0"><div class="logo">N</div><span>NEXA AI</span></div><h2 id="aTitle">Sign in</h2><input id="aEmail" type="email" placeholder="Email" autocomplete="email"><input id="aPass" type="password" placeholder="Password" autocomplete="current-password"><div id="aMsg"></div><button id="authGo">Sign in</button><button class="alt" id="authG" style="display:none">Continue with Google</button><button class="alt" id="authSwitch">New here? Create an account</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const M={
+study:{n:'Study',e:'📘',c:'#2457D6',d:'Understand any lesson, step by step.',k:['study','explain','lesson','understand','ادرس','دراسة','اشرح','شرح','افهم','درس','مذاكرة'],a:[['Explain a topic','Simple, then deeper'],['Summarize notes','Paste or upload'],['Flashcards','Made from your notes']],r:'Let’s break it down together. Which topic are we starting with?'},
+exam:{n:'Exam',e:'🎯',c:'#E0533D',d:'Get ready for the test.',k:['exam','test prep','final','midterm','اختبار قريب','امتحان','فاينل','ميدترم'],a:[['Exam countdown','Plan the days left'],['Past questions','Practice the real style'],['Weak spots','Focus where it counts']],r:'You’ve got this! When is your exam, and which subjects?'},
+quiz:{n:'Quiz',e:'❓',c:'#F4B400',on:'#1A1A1A',d:'Test yourself with questions.',k:['quiz','test me','اختبرني','اختبار','اسئلة','أسئلة'],a:[['Multiple choice','Quick and scored'],['Short answer','Write it yourself'],['Mixed','A bit of everything']],r:'Ready. Here’s question 1:\nWhich part of the cell produces energy?\nA) Nucleus   B) Mitochondria   C) Ribosome'},
+coding:{n:'Coding',e:'💻',c:'#17A862',d:'Write, fix, and learn code.',k:['code','coding','bug','python','javascript','html','برمجة','كود','كودنق','برمج','اكواد'],a:[['Fix a bug','Paste your error'],['Learn a concept','With small examples'],['Build a small app','Step by step']],r:'Nice, let’s build it. Which language, and what should it do?'},
+project:{n:'Project',e:'🗂',c:'#0FA3A3',d:'Plan and organize your project.',k:['project','assignment','مشروع','بحث تخرج','واجب كبير'],a:[['Break into tasks','Clear next steps'],['Set deadlines','Work backwards'],['Track progress','See what’s left']],r:'Let’s organize it. What’s the project, and when is it due?'},
+slides:{n:'Presentation',e:'🖥',c:'#E0449A',d:'Build slides that explain well.',k:['presentation','slides','powerpoint','عرض','بوربوينت','سلايدات','تقديمي'],a:[['Slide outline','Structure first'],['Speaker notes','What to say'],['Practice run','Time yourself']],r:'Let’s make it clear. What’s the topic and how many minutes do you have?'},
+research:{n:'Research',e:'🔎',c:'#F4B400',on:'#1A1A1A',d:'Find and organize information.',k:['research','sources','search','بحث','مصادر','معلومات عن','ابحث'],a:[['Find sources','Reliable ones'],['Compare ideas','Side by side'],['Write a summary','In your words']],r:'On it. What question are we trying to answer?'},
+plan:{n:'Study Plan',e:'🗓',c:'#0E8FD6',d:'A schedule that fits your week.',k:['plan','schedule','timetable','جدول','خطة','نظم وقتي','تنظيم'],a:[['Weekly plan','Fits your free time'],['Daily tasks','Small and doable'],['Catch up','When you’re behind']],r:'Let’s fit it into your week. How many hours can you study each day?'},
+focus:{n:'Focus',e:'⏱',c:'#E09A1A',d:'Quiet time to finish tasks.',k:['focus','concentrate','pomodoro','تركيز','ركز','مشتت','ما اقدر اركز'],a:[['25 min sprint','Then a short break'],['Pick one task','Just one'],['Block distractions','Stay in flow']],r:'Let’s start small. What’s the one task for this session?'},
+talk:{n:'Talk',e:'🫶',c:'#E5383B',d:'A calm place to say how you feel.',k:['stress','stressed','sad','tired','overwhelmed','anxious','فضفضة','تعبان','متضايق','زهقان','ضغط','حزين','قلقان','مو قادر'],a:[['Just talk','No advice unless you ask'],['Sort my thoughts','Name what’s heavy'],['Back to studying','When you’re ready']],r:'I’m here, and there’s no rush. You don’t have to study right now.',o:['Just talk','Help me organize my thoughts','Help me get back to studying']}
+};
+['exam','quiz','project','slides','plan','focus'].forEach(k=>delete M[k]);
+const $=id=>document.getElementById(id);
+let cur=null;
+const chips=$('chips');
+Object.entries(M).forEach(([k,m])=>{const b=document.createElement('button');b.className='chip';b.textContent=m.e+' '+m.n;b.onclick=()=>{setMode(k);$('inp').focus()};b.dataset.k=k;chips.appendChild(b)});
+function setMode(k){
+cur=k;const m=M[k];
+document.body.style.setProperty('--accent',m.c);document.body.style.setProperty('--on',m.on||'#fff');
+$('app').classList.add('working');
+$('pill').textContent=m.n+' Mode';$('dot').textContent=m.e;$('wsT').textContent=m.n+' Mode';$('wsD').textContent=m.d;
+$('cards').innerHTML='';
+m.a.forEach(([t,s])=>{const b=document.createElement('button');b.className='card';b.innerHTML='<b></b><span></span>';b.firstChild.textContent=t;b.lastChild.textContent=s;b.onclick=()=>send(t);$('cards').appendChild(b)});
+[...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.k===k));
+$('msgs').innerHTML='';(hist[k]||[]).forEach(x=>add(x.role==='user'?'u':'a',x.text));
+}
+function detect(t){
+t=t.toLowerCase();let best=null,sc=0;
+for(const [k,m] of Object.entries(M)){let s=0;m.k.forEach(w=>{if(t.includes(w))s+=w.length});if(s>sc){sc=s;best=k}}
+return best;
+}
+function add(cls,text,opts){
+const d=document.createElement('div');d.className='m '+cls;d.textContent=text;
+if(opts){const o=document.createElement('div');o.className='opts';opts.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>send(x,true);o.appendChild(b)});d.appendChild(o)}
+$('msgs').appendChild(d);$('scroll').scrollTop=1e5;return d;
+}
+function send(text,keep){
+text=(text||$('inp').value).trim();if(!text)return;
+$('inp').value='';grow();
+let k=keep?cur:detect(text);
+if(!k&&!cur){
+$('app').classList.add('working');
+add('u',text);
+add('a','Quick question so I get it right: what would help most?',['Study','Coding','Research','Talk']);
+return;
+}
+if(!k)k=cur;
+if(k!==cur||!$('app').classList.contains('working'))setMode(k);
+const m=M[k];
+add('u',text);
+ask(text,k);
+}
+const hist={};
+const SB_URL="https://iyflmggljucdbcdkljbr.supabase.co",SB_KEY="sb_publishable_hSMYKhJsgnUf8srmR3QW-w_jxn3zfH3",GOOGLE_ENABLED=false;
+const sb=supabase.createClient(SB_URL,SB_KEY);
+let user=null,loadedFor=null,signup=false;
+async function save(k){if(!user)return;try{await sb.from('chats').upsert({user_id:user.id,mode:k,messages:hist[k].slice(-100),updated_at:new Date().toISOString()},{onConflict:'user_id,mode'})}catch(e){}}
+async function ask(text,k){
+(hist[k]=hist[k]||[]).push({role:'user',text});
+const w=add('a','…');
+try{
+const {data:{session}}=await sb.auth.getSession();
+const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(session?session.access_token:'')},body:JSON.stringify({mode:k,messages:hist[k].slice(-12)})});
+const d=await r.json();
+const out=d.text||d.error||'Something went wrong. Please try again.';
+w.textContent=out;
+if(d.text){hist[k].push({role:'model',text:out});save(k)}else hist[k].pop();
+}catch(e){w.textContent='No connection. Please try again.';hist[k].pop()}
+$('scroll').scrollTop=1e5;
+}
+function dbg(t){const n=document.querySelector('.note');if(n)n.textContent=t}
+async function onAuth(s){
+user=s?s.user:null;
+$('auth').style.display=user?'none':'flex';
+if(user){
+$('profT').textContent=(user.email||'Profile').split('@')[0];
+if(loadedFor!==user.id){loadedFor=user.id;try{const {data,error}=await sb.from('chats').select('mode,messages');if(error)throw error;(data||[]).forEach(r=>{hist[r.mode]=r.messages});dbg('Loaded '+(data||[]).length+' saved chat(s)');if(cur)setMode(cur)}catch(e){dbg('Load error: '+(e.message||e))}}
+}}
+$('authGo').onclick=async()=>{
+const email=$('aEmail').value.trim(),pw=$('aPass').value;$('aMsg').textContent='';
+if(!email||pw.length<6){$('aMsg').textContent='Enter your email and a password (6+ characters).';return}
+const r=signup?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});
+if(r.error){$('aMsg').textContent=r.error.message;return}
+if(signup&&!r.data.session)$('aMsg').textContent='Check your email to confirm, then sign in.';
+};
+$('authSwitch').onclick=()=>{signup=!signup;$('aTitle').textContent=signup?'Create account':'Sign in';$('authGo').textContent=signup?'Create account':'Sign in';$('authSwitch').textContent=signup?'Have an account? Sign in':'New here? Create an account'};
+if(GOOGLE_ENABLED){$('authG').style.display='block';$('authG').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}})}
+$('profBtn').onclick=async()=>{if(user&&confirm('Sign out?')){await sb.auth.signOut();location.reload()}};
+sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>onAuth(s),0)});
+sb.auth.getSession().then(({data})=>onAuth(data.session));
+$('send').onclick=()=>send();
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+function grow(){const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}
+$('inp').addEventListener('input',grow);
+// quick-reply buttons whose text is a mode name switch modes
+const _add=add;
+document.addEventListener('click',e=>{
+if(e.target.closest('.opts')){const t=e.target.textContent.toLowerCase();const k=Object.keys(M).find(x=>M[x].n.toLowerCase()===t);if(k){setMode(k);}}
+},true);
+$('menu').onclick=()=>{const a=$('app');if(innerWidth<=700)a.classList.toggle('open');else a.classList.toggle('collapsed')};
+$('themeBtn').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+$('scroll').addEventListener('click',()=>$('app').classList.remove('open'));
+</script>
+</body>
+</html>
