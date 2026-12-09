@@ -184,12 +184,13 @@ if(d.text){hist[k].push({role:'model',text:out});save(k)}else hist[k].pop();
 }catch(e){w.textContent='No connection. Please try again.';hist[k].pop()}
 $('scroll').scrollTop=1e5;
 }
+function dbg(t){const n=document.querySelector('.note');if(n)n.textContent=t}
 async function onAuth(s){
 user=s?s.user:null;
 $('auth').style.display=user?'none':'flex';
 if(user){
 $('profT').textContent=(user.email||'Profile').split('@')[0];
-if(loadedFor!==user.id){loadedFor=user.id;try{const {data}=await sb.from('chats').select('mode,messages');(data||[]).forEach(r=>{hist[r.mode]=r.messages});if(cur)setMode(cur)}catch(e){}}
+if(loadedFor!==user.id){loadedFor=user.id;try{const {data,error}=await sb.from('chats').select('mode,messages');if(error)throw error;(data||[]).forEach(r=>{hist[r.mode]=r.messages});dbg('Loaded '+(data||[]).length+' saved chat(s)');if(cur)setMode(cur)}catch(e){dbg('Load error: '+(e.message||e))}}
 }}
 $('authGo').onclick=async()=>{
 const email=$('aEmail').value.trim(),pw=$('aPass').value;$('aMsg').textContent='';
