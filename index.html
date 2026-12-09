@@ -39,7 +39,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outl
 .hero h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 10px;letter-spacing:-.5px}
 .hero p{margin:0;color:var(--muted)}
 .ws{max-height:0;opacity:0;overflow:hidden;transition:max-height .7s ease,opacity .6s ease .1s}
-.working .ws{max-height:1000000px;opacity:1}
+.working .ws{max-height:20000px;opacity:1}
 .wshead{display:flex;align-items:center;gap:12px;padding:8px 0 14px}
 .dot{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:22px;transition:background .7s}
 .wshead h2{margin:0;font-size:20px}.wshead p{margin:0;color:var(--muted);font-size:14px}
@@ -69,6 +69,11 @@ textarea{flex:1;border:0;background:none;color:inherit;font:inherit;resize:none;
 .app.collapsed .side{width:240px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.auth{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:16px}
+.acard{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.acard h2{margin:4px 0}.acard input{border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:12px;font:inherit}
+.acard button{border:0;border-radius:12px;padding:12px;background:var(--accent);color:var(--on,#fff);font-weight:600}
+.acard .alt{background:none;color:var(--accent)}#aMsg{color:#E5383B;font-size:14px;min-height:1.2em}
 </style>
 </head>
 <body>
@@ -81,7 +86,7 @@ textarea{flex:1;border:0;background:none;color:inherit;font:inherit;resize:none;
 <button class="nav"><i>🗂</i>Projects</button>
 <button class="nav"><i>📈</i>Progress</button>
 <div class="grow"></div>
-<button class="nav"><i>👤</i>Profile</button>
+<button class="nav" id="profBtn"><i>👤</i><span id="profT">Profile</span></button>
 <button class="nav" id="themeBtn"><i>◐</i>Theme</button>
 <button class="nav"><i>⚙</i>Settings</button>
 </nav>
@@ -105,6 +110,8 @@ textarea{flex:1;border:0;background:none;color:inherit;font:inherit;resize:none;
 </div></div>
 </div>
 </div>
+<div class="auth" id="auth"><div class="acard"><div class="brand" style="padding:0"><div class="logo">N</div><span>NEXA AI</span></div><h2 id="aTitle">Sign in</h2><input id="aEmail" type="email" placeholder="Email" autocomplete="email"><input id="aPass" type="password" placeholder="Password" autocomplete="current-password"><div id="aMsg"></div><button id="authGo">Sign in</button><button class="alt" id="authG" style="display:none">Continue with Google</button><button class="alt" id="authSwitch">New here? Create an account</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const M={
 study:{n:'Study',e:'📘',c:'#2457D6',d:'Understand any lesson, step by step.',k:['study','explain','lesson','understand','ادرس','دراسة','اشرح','شرح','افهم','درس','مذاكرة'],a:[['Explain a topic','Simple, then deeper'],['Summarize notes','Paste or upload'],['Flashcards','Made from your notes']],r:'Let’s break it down together. Which topic are we starting with?'},
@@ -131,6 +138,7 @@ $('pill').textContent=m.n+' Mode';$('dot').textContent=m.e;$('wsT').textContent=
 $('cards').innerHTML='';
 m.a.forEach(([t,s])=>{const b=document.createElement('button');b.className='card';b.innerHTML='<b></b><span></span>';b.firstChild.textContent=t;b.lastChild.textContent=s;b.onclick=()=>send(t);$('cards').appendChild(b)});
 [...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.k===k));
+$('msgs').innerHTML='';(hist[k]||[]).forEach(x=>add(x.role==='user'?'u':'a',x.text));
 }
 function detect(t){
 t=t.toLowerCase();let best=null,sc=0;
@@ -145,31 +153,56 @@ $('msgs').appendChild(d);$('scroll').scrollTop=1e5;return d;
 function send(text,keep){
 text=(text||$('inp').value).trim();if(!text)return;
 $('inp').value='';grow();
-add('u',text);
 let k=keep?cur:detect(text);
 if(!k&&!cur){
 $('app').classList.add('working');
+add('u',text);
 add('a','Quick question so I get it right: what would help most?',['Study','Coding','Research','Talk']);
 return;
 }
 if(!k)k=cur;
 if(k!==cur||!$('app').classList.contains('working'))setMode(k);
 const m=M[k];
+add('u',text);
 ask(text,k);
 }
 const hist={};
+const SB_URL="https://iyflmggljucdbcdkljbr.supabase.co",SB_KEY="sb_publishable_hSMYKhJsgnUf8srmR3QW-w_jxn3zfH3",GOOGLE_ENABLED=false;
+const sb=supabase.createClient(SB_URL,SB_KEY);
+let user=null,loadedFor=null,signup=false;
+async function save(k){if(!user)return;try{await sb.from('chats').upsert({user_id:user.id,mode:k,messages:hist[k].slice(-100),updated_at:new Date().toISOString()},{onConflict:'user_id,mode'})}catch(e){}}
 async function ask(text,k){
 (hist[k]=hist[k]||[]).push({role:'user',text});
 const w=add('a','…');
 try{
-const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:k,messages:hist[k].slice(-12)})});
+const {data:{session}}=await sb.auth.getSession();
+const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(session?session.access_token:'')},body:JSON.stringify({mode:k,messages:hist[k].slice(-12)})});
 const d=await r.json();
 const out=d.text||d.error||'Something went wrong. Please try again.';
 w.textContent=out;
-if(d.text)hist[k].push({role:'model',text:out});else hist[k].pop();
+if(d.text){hist[k].push({role:'model',text:out});save(k)}else hist[k].pop();
 }catch(e){w.textContent='No connection. Please try again.';hist[k].pop()}
 $('scroll').scrollTop=1e5;
 }
+async function onAuth(s){
+user=s?s.user:null;
+$('auth').style.display=user?'none':'flex';
+if(user){
+$('profT').textContent=(user.email||'Profile').split('@')[0];
+if(loadedFor!==user.id){loadedFor=user.id;try{const {data}=await sb.from('chats').select('mode,messages');(data||[]).forEach(r=>{hist[r.mode]=r.messages});if(cur)setMode(cur)}catch(e){}}
+}}
+$('authGo').onclick=async()=>{
+const email=$('aEmail').value.trim(),pw=$('aPass').value;$('aMsg').textContent='';
+if(!email||pw.length<6){$('aMsg').textContent='Enter your email and a password (6+ characters).';return}
+const r=signup?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});
+if(r.error){$('aMsg').textContent=r.error.message;return}
+if(signup&&!r.data.session)$('aMsg').textContent='Check your email to confirm, then sign in.';
+};
+$('authSwitch').onclick=()=>{signup=!signup;$('aTitle').textContent=signup?'Create account':'Sign in';$('authGo').textContent=signup?'Create account':'Sign in';$('authSwitch').textContent=signup?'Have an account? Sign in':'New here? Create an account'};
+if(GOOGLE_ENABLED){$('authG').style.display='block';$('authG').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}})}
+$('profBtn').onclick=async()=>{if(user&&confirm('Sign out?')){await sb.auth.signOut();location.reload()}};
+sb.auth.onAuthStateChange((_e,s)=>{onAuth(s)});
+sb.auth.getSession().then(({data})=>onAuth(data.session));
 $('send').onclick=()=>send();
 $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 function grow(){const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}
