@@ -201,7 +201,7 @@ if(signup&&!r.data.session)$('aMsg').textContent='Check your email to confirm, t
 $('authSwitch').onclick=()=>{signup=!signup;$('aTitle').textContent=signup?'Create account':'Sign in';$('authGo').textContent=signup?'Create account':'Sign in';$('authSwitch').textContent=signup?'Have an account? Sign in':'New here? Create an account'};
 if(GOOGLE_ENABLED){$('authG').style.display='block';$('authG').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}})}
 $('profBtn').onclick=async()=>{if(user&&confirm('Sign out?')){await sb.auth.signOut();location.reload()}};
-sb.auth.onAuthStateChange((_e,s)=>{onAuth(s)});
+sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>onAuth(s),0)});
 sb.auth.getSession().then(({data})=>onAuth(data.session));
 $('send').onclick=()=>send();
 $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
