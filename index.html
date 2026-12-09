@@ -6,10 +6,10 @@
 <title>NEXA AI</title>
 <style>
 @property --accent{syntax:'<color>';inherits:true;initial-value:#2457D6}
-:root{--bg:#F5F8FF;--surface:#fff;--text:#172A5C;--muted:#5B6B8F;--line:#DCE4F5;--accent:#2457D6;
+:root{--bg:#E3F1FF;--surface:#fff;--text:#172A5C;--muted:#4F6591;--line:#BFD9F5;--accent:#2457D6;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1226;--surface:#121C3A;--text:#E8EEFF;--muted:#8FA0C8;--line:#22305C;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0B1226;--surface:#121C3A;--text:#E8EEFF;--muted:#8FA0C8;--line:#22305C;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1633;--surface:#132450;--text:#E8EEFF;--muted:#8FA0C8;--line:#24407A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1633;--surface:#132450;--text:#E8EEFF;--muted:#8FA0C8;--line:#24407A;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;transition:--accent .7s ease;overflow:hidden}
@@ -113,10 +113,10 @@ quiz:{n:'Quiz',e:'❓',c:'#8A5CF6',d:'Test yourself with questions.',k:['quiz','
 coding:{n:'Coding',e:'💻',c:'#17A862',d:'Write, fix, and learn code.',k:['code','coding','bug','python','javascript','html','برمجة','كود','كودنق','برمج','اكواد'],a:[['Fix a bug','Paste your error'],['Learn a concept','With small examples'],['Build a small app','Step by step']],r:'Nice, let’s build it. Which language, and what should it do?'},
 project:{n:'Project',e:'🗂',c:'#0FA3A3',d:'Plan and organize your project.',k:['project','assignment','مشروع','بحث تخرج','واجب كبير'],a:[['Break into tasks','Clear next steps'],['Set deadlines','Work backwards'],['Track progress','See what’s left']],r:'Let’s organize it. What’s the project, and when is it due?'},
 slides:{n:'Presentation',e:'🖥',c:'#E0449A',d:'Build slides that explain well.',k:['presentation','slides','powerpoint','عرض','بوربوينت','سلايدات','تقديمي'],a:[['Slide outline','Structure first'],['Speaker notes','What to say'],['Practice run','Time yourself']],r:'Let’s make it clear. What’s the topic and how many minutes do you have?'},
-research:{n:'Research',e:'🔎',c:'#4B5BD6',d:'Find and organize information.',k:['research','sources','search','بحث','مصادر','معلومات عن','ابحث'],a:[['Find sources','Reliable ones'],['Compare ideas','Side by side'],['Write a summary','In your words']],r:'On it. What question are we trying to answer?'},
+research:{n:'Research',e:'🔎',c:'#8A5CF6',d:'Find and organize information.',k:['research','sources','search','بحث','مصادر','معلومات عن','ابحث'],a:[['Find sources','Reliable ones'],['Compare ideas','Side by side'],['Write a summary','In your words']],r:'On it. What question are we trying to answer?'},
 plan:{n:'Study Plan',e:'🗓',c:'#0E8FD6',d:'A schedule that fits your week.',k:['plan','schedule','timetable','جدول','خطة','نظم وقتي','تنظيم'],a:[['Weekly plan','Fits your free time'],['Daily tasks','Small and doable'],['Catch up','When you’re behind']],r:'Let’s fit it into your week. How many hours can you study each day?'},
 focus:{n:'Focus',e:'⏱',c:'#E09A1A',d:'Quiet time to finish tasks.',k:['focus','concentrate','pomodoro','تركيز','ركز','مشتت','ما اقدر اركز'],a:[['25 min sprint','Then a short break'],['Pick one task','Just one'],['Block distractions','Stay in flow']],r:'Let’s start small. What’s the one task for this session?'},
-talk:{n:'Talk',e:'🫶',c:'#D6527A',d:'A calm place to say how you feel.',k:['stress','stressed','sad','tired','overwhelmed','anxious','فضفضة','تعبان','متضايق','زهقان','ضغط','حزين','قلقان','مو قادر'],a:[['Just talk','No advice unless you ask'],['Sort my thoughts','Name what’s heavy'],['Back to studying','When you’re ready']],r:'I’m here, and there’s no rush. You don’t have to study right now.',o:['Just talk','Help me organize my thoughts','Help me get back to studying']}
+talk:{n:'Talk',e:'🫶',c:'#E5383B',d:'A calm place to say how you feel.',k:['stress','stressed','sad','tired','overwhelmed','anxious','فضفضة','تعبان','متضايق','زهقان','ضغط','حزين','قلقان','مو قادر'],a:[['Just talk','No advice unless you ask'],['Sort my thoughts','Name what’s heavy'],['Back to studying','When you’re ready']],r:'I’m here, and there’s no rush. You don’t have to study right now.',o:['Just talk','Help me organize my thoughts','Help me get back to studying']}
 };
 ['exam','quiz','project','slides','plan','focus'].forEach(k=>delete M[k]);
 const $=id=>document.getElementById(id);
